@@ -12,12 +12,12 @@ services:
       - manage-vehicle
     environment:
       # KRaft settings
-      KAFKA_NODE_ID: 1
+      KAFKA_NODE_ID: ${KAFKA_NODE_ID}
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
 
       # Listeners
-      KAFKA_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://kafka:9093
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
@@ -35,8 +35,83 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
 
+  timescaledb:
+    image: timescale/timescaledb:latest-pg17
+    container_name: manage-vehicle-timescaledb
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    restart: unless-stopped
+    volumes:
+      - timescale_data:/var/lib/postgressql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ['CMD-SHELL', "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+    ports:
+      - "5432:5432"
+    networks:
+      - manage-vehicle
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - manage-vehicle
+
+  producer:
+    build:
+      context: ./producer
+      dockerfile: Dockerfile
+    container_name: producer-service
+    environment:
+      NODE_ENV: production
+      PM_INSTANCES: ${PRODUCER_PM2_INSTANCES}
+      BROKER_HOST: kafka:29092
+    restart: unless-stopped
+    networks:
+      - manage-vehicle
+    depends_on:
+      - kafka
+  
+  consumer:
+    build:
+      context: ./consumer
+      dockerfile: Dockerfile
+    container_name: consumer-service
+    environment:
+      NODE_ENV: production
+      PM_INSTANCES: ${CONSUMER_PM2_INSTANCES}
+      BROKER_HOST: kafka:29092
+      POSTGRES_DB_HOST: manage-vehicle-timescaledb
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    restart: unless-stopped
+    networks:
+      - manage-vehicle
+    depends_on:
+      - kafka
+      - timescaledb
+
 volumes:
   kafka-data:
+  timescale_data:
+  pgadmin_data:
+
 networks:
   manage-vehicle:
     driver: bridge
