@@ -15,10 +15,10 @@
   },
   "scripts": {
     "dev": "nodemon",
-    "build": "tsc",
-    "start": "node dist/server.js"
+    "build": "tsc && cp -r src/generated dist/src/generated",
+    "start": "node dist/src/server.js"
   },
-  "type": "module",
+  "type": "commonjs",
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
