@@ -4,6 +4,7 @@ import { VehicleValidationSchema } from "../validation/";
 
 export async function createVehicle(req: Request, res: Response) {
   try {
+    console.log(req.body)
     const data = VehicleValidationSchema.parse(req.body);
     const insertedData = await prisma.vehicle.create({
       data: data,
@@ -28,7 +29,7 @@ export async function getVehicles(req: Request, res: Response) {
     const page = Number(req.query.page) || 1;
 
     const skip = (page - 1) * limit;
-
+    const total = await prisma.vehicle.count();
     const vehicles = await prisma.vehicle.findMany({
       skip,
       take: limit,
@@ -42,6 +43,7 @@ export async function getVehicles(req: Request, res: Response) {
         skip,
       },
       data: vehicles,
+      total
     });
     return;
   } catch (error) {
@@ -119,6 +121,7 @@ export async function getVehicleTelemetry(req: Request, res: Response) {
 export async function updateVehicle(req: Request, res: Response) {
   try {
     const { id } = req.params;
+    console.log(id)
     const parsedId = parseInt(id as string);
     if (!id || Number.isNaN(parsedId)) {
       res.status(400).json({
@@ -133,7 +136,7 @@ export async function updateVehicle(req: Request, res: Response) {
     });
     res.json({
       msg: "Vehicle Updated",
-      data: updateVehicle,
+      data: updatedData,
     });
     return;
   } catch (error) {
