@@ -107,6 +107,33 @@ services:
       - kafka
       - timescaledb
 
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    environment: 
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${manage-vehicle-timescaledb}:5432/${POSTGRES_DB}?schema=public"
+    ports:
+      - "5000:5000"
+    networks:
+      - manage-vehicle
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+  
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    environment:
+      VITE_SERVER_URL: http://server:5000/
+    ports:
+      - "3001:80"
+    networks:
+      - manage-vehicle
+    depends_on:
+      - server
+
 volumes:
   kafka-data:
   timescale_data:

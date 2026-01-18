@@ -88,7 +88,7 @@ export default function HomePage() {
         setTotal(vehicleRes.total);
       }
     } catch (error) {
-      console.trace(error)
+      console.trace(error);
     }
   }, [page, limit]);
 
@@ -105,7 +105,19 @@ export default function HomePage() {
           <Title>Manage Vehicle</Title>
           <Button onClick={() => setViewCreateModal(true)}>Add Vehicle</Button>
         </Flex>
-        <Table<VehicleType> columns={columns} dataSource={vehicles} />
+        <Table<VehicleType>
+          columns={columns}
+          dataSource={vehicles}
+          pagination={{
+            current: page,
+            pageSize: limit,
+            total: total,
+          }}
+          onChange={(pagination) => {
+            if (pagination.current) setPage(pagination.current);
+            if (pagination.pageSize) setLimit(pagination.pageSize);
+          }}
+        />
       </div>
       <AddModal
         is_modal_open={viewCreateModal}
