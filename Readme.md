@@ -18,6 +18,8 @@ The application consists of for main components:
     - An express api server
     - Uses prisma as the orm
     - Provides APIs to perform CRUD operations on vehicles, fetch telemetry data
+    - Runs migrations to setup tables
+    - Seeds vehicle data
 
 4. Client
     - A react application built with Ant Design
