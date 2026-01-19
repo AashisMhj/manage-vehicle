@@ -5,6 +5,7 @@ export type VehicleType = {
   is_active: boolean;
   createdAt: string;
   updatedAt: string;
+  latest_telemetry?: TelemetryType;
 };
 
 export type VehiclesResType = {
@@ -18,9 +19,9 @@ export type VehiclesResType = {
   total: number;
 };
 export type VehicleDetailResType = {
-  msg: string,
-  data: VehicleType
-}
+  msg: string;
+  data: VehicleType;
+};
 
 export type VehicleFormType = Omit<
   VehicleType,

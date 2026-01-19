@@ -5,6 +5,7 @@
   "license": "MIT",
   "dependencies": {
     "kafkajs": "^2.2.4",
-    "pg": "^8.17.1"
+    "pg": "^8.17.1",
+    "redis": "^5.10.0"
   }
 }

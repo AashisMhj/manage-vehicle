@@ -1,11 +1,12 @@
 #!/bin/sh
 set -e
 
-echo "Running database migrations..."
+echo $DATABASE_URL
+echo "Running database migration"
 npx prisma migrate deploy
 
-echo "Running seed..."
+echo "Running seed"
 npx prisma db seed || true
 
-echo "Starting server..."
+echo "Starting Server"
 exec node dist/src/server.js

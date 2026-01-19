@@ -71,7 +71,7 @@ export default function TelemetryPage() {
         const res = await getVehicleTelemetry(
           parsedId,
           selected_dates[0]?.format("YYYY-MM-DD"),
-          selected_dates[1].format("YYYY-MM-DD"),
+          selected_dates[1].add(1, "day").format("YYYY-MM-DD"),
         );
         if (res) {
           const telemetryRes = res.data as TelemetryResType;
@@ -94,7 +94,11 @@ export default function TelemetryPage() {
       {contextHolder}
       <div>
         <Flex justify="space-between" align="center">
-          { vehicleDetail ? <Title>Vehicle Telemetry: {vehicleDetail.model}</Title> : <div>Vehicle Telemetry</div> }
+          {vehicleDetail ? (
+            <Title>Vehicle Telemetry: {vehicleDetail.model}</Title>
+          ) : (
+            <div>Vehicle Telemetry</div>
+          )}
           <RangePicker
             value={selected_dates}
             onChange={(dates) => {
@@ -102,7 +106,13 @@ export default function TelemetryPage() {
             }}
           />
         </Flex>
-        <Table<TelemetryType> columns={columns} dataSource={vehicle_telemetry}  />
+        <Table<TelemetryType>
+          columns={columns}
+          dataSource={vehicle_telemetry}
+          pagination={{
+            pageSizeOptions: [10, 20, 50, 100],
+          }}
+        />
       </div>
     </>
   );

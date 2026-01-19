@@ -7,7 +7,7 @@ import {
   deleteVehicle,
   addVehicle,
 } from "../services/api";
-import type { VehicleFormType, VehiclesResType, VehicleType } from "../types";
+import type { TelemetryType, VehicleFormType, VehiclesResType, VehicleType } from "../types";
 import { Link } from "react-router-dom";
 import {
   DeleteOutlined,
@@ -35,6 +35,11 @@ export default function HomePage() {
 
   const columns: TableProps<VehicleType>["columns"] = [
     {
+      title: "Id",
+      dataIndex: 'id',
+      key: 'id'
+    },
+    {
       title: "Vehicle Model",
       dataIndex: "model",
       key: "model",
@@ -52,6 +57,17 @@ export default function HomePage() {
         if (active) return <span style={{ color: "green" }}>Active</span>;
         else return <span style={{ color: "red" }}>Inactive</span>;
       },
+    },
+    {
+      title: "Last Location",
+      dataIndex: 'latest_telemetry',
+      render: (latest_telemetry:TelemetryType) =>{
+        if (!latest_telemetry){
+          return <span>N/A</span>
+        }
+        return <span>{latest_telemetry.longitude}, {latest_telemetry.latitude}</span>
+
+      }
     },
     {
       title: "Actions",
@@ -112,6 +128,7 @@ export default function HomePage() {
             current: page,
             pageSize: limit,
             total: total,
+            pageSizeOptions: [10, 20, 50, 100]
           }}
           onChange={(pagination) => {
             if (pagination.current) setPage(pagination.current);

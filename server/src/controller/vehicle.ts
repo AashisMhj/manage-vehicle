@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../services/prisma";
 import { VehicleValidationSchema } from "../validation/";
+import { redis } from "../services/redis";
 
 export async function createVehicle(req: Request, res: Response) {
   try {
@@ -25,16 +26,25 @@ export async function createVehicle(req: Request, res: Response) {
 
 export async function getVehicles(req: Request, res: Response) {
   try {
+    redis
     const limit = Number(req.query.limit) || 10;
     const page = Number(req.query.page) || 1;
 
     const skip = (page - 1) * limit;
     const total = await prisma.vehicle.count();
-    const vehicles = await prisma.vehicle.findMany({
+    let vehicles = await prisma.vehicle.findMany({
       skip,
       take: limit,
       orderBy: { id: "asc" },
     });
+    vehicles = await Promise.all(vehicles.map(async (el) => {
+      let latest_telemetry = await redis.get(`vehicle:${el.id}`) 
+      latest_telemetry = JSON.parse(latest_telemetry);
+      return {
+        ...el,
+        latest_telemetry
+      }
+    }))
     res.json({
       msg: "Vehicles Listing fetched successfully",
       pageInfo: {
@@ -104,6 +114,9 @@ export async function getVehicleTelemetry(req: Request, res: Response) {
                 gte: new Date(fromDate as string),
                 lte: new Date(toDate as string)
             }
+        },
+        orderBy: {
+          'timestamp': 'desc'
         }
     })
     res.json({

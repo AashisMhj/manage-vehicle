@@ -27,9 +27,11 @@ const SeedVehicles = [
 ]
 
 async function main(){
-    for(const vehicle of SeedVehicles){
-        const vehicles = await prisma.vehicle.create({
-            data: vehicle
+    for(let i = 0; i < SeedVehicles.length; i++){
+        const vehicles = await prisma.vehicle.upsert({
+            where: {id: i +1},
+            update: {},
+            create: SeedVehicles[i]
         });
     }
 }

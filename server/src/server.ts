@@ -1,9 +1,12 @@
+import "dotenv/config"
 import express from "express";
 import cors from 'cors';
 import morgan from 'morgan'
 
+import {redis, connectRedis} from './services/redis'
 import router from "./routes";
 
+connectRedis();
 const app = express();
 app.use(morgan('short'))
 app.use(cors())

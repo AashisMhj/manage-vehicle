@@ -1,3 +1,5 @@
+console.log('pm2 instances')
+console.log(process.env.PM2_INSTANCES)
 module.exports = {
   apps: [
     {
